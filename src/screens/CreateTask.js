@@ -5,12 +5,13 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
+  ScrollView,
 } from "react-native";
 
 import {
   getDBConnection,
   saveTask,
-  updateTask as updateTaskDB, // FIX: rename SQLite update function
+  updateTaskDB, // Imported directly by correct name
 } from "../database/Database";
 
 export default function CreateTask({ navigation, route }) {
@@ -24,54 +25,64 @@ export default function CreateTask({ navigation, route }) {
   const [dropOpen, setDropOpen] = useState(false);
 
   const handleSubmit = async () => {
-    if (!title.trim()) return;
-
-    const db = await getDBConnection();
-
-    if (edit) {
-      // UPDATE TASK IN SQLITE
-      await updateTaskDB(db, {
-        id: edit.id,
-        title,
-        description,
-        priority,
-        dueDate,
-        status: edit.status, // Keep previous status
-      });
-    } else {
-      // ADD NEW TASK IN SQLITE
-      await saveTask(db, {
-        title,
-        description,
-        priority,
-        dueDate,
-      });
+    if (!title.trim()) {
+      alert("Please enter a title");
+      return;
     }
 
-    navigation.goBack(); // Go back to HomeScreen
+    try {
+      const db = getDBConnection();
+
+      if (edit) {
+        // UPDATE EXISTING TASK
+        await updateTaskDB(db, {
+          id: edit.id,
+          title,
+          description,
+          priority,
+          dueDate,
+          status: edit.status,
+          completedDate: edit.completedDate,
+        });
+      } else {
+        // CREATE NEW TASK
+        await saveTask(db, {
+          title,
+          description,
+          priority,
+          dueDate,
+        });
+      }
+
+      navigation.goBack(); 
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.heading}>{edit ? "Edit Task" : "Create Task"}</Text>
 
+      <Text style={styles.label}>Title</Text>
       <TextInput
-        placeholder="Title"
+        placeholder="Enter Task Title"
         style={styles.input}
         value={title}
         onChangeText={setTitle}
       />
 
+      <Text style={styles.label}>Description</Text>
       <TextInput
-        placeholder="Description"
+        placeholder="Enter Description"
         style={styles.input}
         value={description}
         onChangeText={setDescription}
+        multiline
       />
 
       {/* PRIORITY DROPDOWN */}
       <Text style={styles.label}>Priority</Text>
-
       <TouchableOpacity
         style={styles.dropdown}
         onPress={() => setDropOpen(!dropOpen)}
@@ -96,8 +107,9 @@ export default function CreateTask({ navigation, route }) {
         </View>
       )}
 
+      <Text style={styles.label}>Due Date</Text>
       <TextInput
-        placeholder="Due Date (yyyy-mm-dd)"
+        placeholder="YYYY-MM-DD"
         style={styles.input}
         value={dueDate}
         onChangeText={setDueDate}
@@ -108,16 +120,17 @@ export default function CreateTask({ navigation, route }) {
           {edit ? "Update Task" : "Add Task"}
         </Text>
       </TouchableOpacity>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20 },
+  container: { flexGrow: 1, padding: 20, backgroundColor: "#fff" },
   heading: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: "bold",
     marginBottom: 20,
+    color: "#333",
   },
   input: {
     borderWidth: 1,
@@ -125,21 +138,24 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 8,
     marginBottom: 15,
+    fontSize: 16,
   },
   label: {
     fontSize: 14,
     fontWeight: "600",
     marginBottom: 6,
+    color: "#555",
   },
   dropdown: {
     borderWidth: 1,
     borderColor: "#ccc",
     padding: 12,
     borderRadius: 8,
-    backgroundColor: "#f2f2f2",
+    backgroundColor: "#f9f9f9",
   },
   dropdownText: {
     fontSize: 16,
+    textTransform: "capitalize",
   },
   dropdownMenu: {
     borderWidth: 1,
@@ -156,17 +172,18 @@ const styles = StyleSheet.create({
   },
   dropdownItemText: {
     fontSize: 16,
+    textTransform: "capitalize",
   },
   btn: {
-    marginTop: 20,
+    marginTop: 30,
     backgroundColor: "#2563EB",
-    padding: 14,
+    padding: 15,
     borderRadius: 10,
     alignItems: "center",
   },
   btnText: {
     color: "#fff",
     fontWeight: "bold",
-    fontSize: 16,
+    fontSize: 18,
   },
 });
