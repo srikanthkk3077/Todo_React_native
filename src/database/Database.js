@@ -9,7 +9,7 @@ export const getDBConnection = () => {
 export const createTables = (db) => {
   return new Promise((resolve, reject) => {
     db.transaction((tx) => {
-      // 1. Create table if it doesn't exist
+      // 1. Create table safely
       tx.executeSql(
         `CREATE TABLE IF NOT EXISTS tasks (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -22,17 +22,21 @@ export const createTables = (db) => {
         );`
       );
 
-      // 2. RUN THIS ONCE: Attempt to add the column if it's missing
-      // (This will fail silently if the column exists, or add it if it doesn't)
+      // 2. Try adding column only if NOT exists
       tx.executeSql(
         "ALTER TABLE tasks ADD COLUMN completedDate TEXT;",
         [],
         () => resolve(), 
-        () => resolve() // If it fails (column exists), we still resolve successfully
+        () => {
+          // Column exists → ignore error
+          resolve();
+          return false; // tells SQLite this error is handled
+        }
       );
     });
   });
 };
+
 
 // GET ALL TASKS
 export const getTasks = (db) => {
