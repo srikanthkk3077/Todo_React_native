@@ -171,6 +171,14 @@ export default function HomeScreen({ navigation }) {
       >
         <Text style={theme.createBtnText}>+ Create New Task</Text>
       </TouchableOpacity>
+    {/* /* Completed Tasks Button   */}
+      <TouchableOpacity
+        onPress={() => navigation.navigate("completed")}
+        style={theme.createBtn}
+      >
+        <Text style={theme.createBtnText}>📘 Completed Tasks</Text>
+      </TouchableOpacity>
+
 
       {/* Search Input */}
       <TextInput

@@ -7,6 +7,7 @@ import LoginScreen from "../screens/LoginScreen";
 import RegisterScreen from "../screens/Resiter";
 import HomeScreen from "../screens/Home";
 import CreateTask from "../screens/CreateTask";
+import CompletedTask from "../screens/ComplectedTask";
 
 const Stack = createNativeStackNavigator();
 
@@ -31,10 +32,11 @@ export default function RouteNavigation() {
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {/* If logged in → start at Home. If not → start at Register */}
-        {loggedIn ? (
+       {loggedIn ? (
           <>
             <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="CreateTask" component={CreateTask} />
+            <Stack.Screen name="completed" component={CompletedTask} /> 
           </>
         ) : (
           <>
@@ -42,6 +44,7 @@ export default function RouteNavigation() {
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="CreateTask" component={CreateTask} />
+            <Stack.Screen name="completed" component={CompletedTask} />
           </>
         )}
       </Stack.Navigator>
